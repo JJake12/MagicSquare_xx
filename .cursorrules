@@ -1,0 +1,53 @@
+# MagicSquare_xx — 세션 3 (.cursorrules)
+
+## 도메인 (Entity)
+
+- 격자: 4×4 `list[list[int]]`. 셀 값: **0**(빈칸) 또는 **1~16**.
+- 마법상수 **34**. 검증 대상 **10선**:
+  - 행 R1~R4 (`row:0`~`row:3`)
+  - 열 C1~C4 (`col:0`~`col:3`)
+  - 주대각 D1 (`diag:main`), 부대각 D2 (`diag:anti`)
+- 불완전 규칙: 격자에 **0이 하나라도** 있으면 `status=incomplete`. 합 계산·34 비교 **생략**.
+- 합 규칙: R1~R4·C1~C4·D1·D2 각각 합 **34** 여부 판정. 틀린 줄만 `failed_lines`에 담는다.
+
+## Command (Control)
+
+- 단일 진입점: `validate_lines(grid)` → `ValidationResult`
+- 반환 형태:
+  - `status`: `"pass"` | `"fail"` | `"incomplete"`
+  - `failed_lines`: fail 시에만 채움. 각 항목 `{id, sum, expected: 34}`
+  - pass / incomplete 시 `failed_lines`는 빈 리스트 `[]`
+- 구현 위치: `src/validate_lines.py` 만. 테스트에서 직접 10선 합산·판정 로직 중복 금지.
+
+## Boundary (Test Loop)
+
+- 테스트: `tests/test_validate_lines.py`. 격자 fixture는 테스트 쪽에 둔다.
+- 성공 기준:
+  1. 한 번의 호출로 10선×34 검증
+  2. Red — 합≠34 → `status=fail`; Red — 0 포함 → `status=incomplete`
+  3. Green — 정답 격자 → `status=pass`
+  4. fail 시 `failed_lines`에 틀린 줄 ID·sum·expected 포함 (줄 누락 없음)
+- 이번 세션 범위 밖: Solver, UI, BCE 전체, 1~16 중복·범위 검증.
+
+## TDD 규칙
+
+- 순서: **RED → GREEN → REFACTOR**. 한 사이클에 한 테스트(또는 한 실패 원인)만.
+- **RED**: `tests/` 만 수정. `src/` 구현·스텁 추가 금지.
+- **GREEN / REFACTOR**: RED를 통과시키는 최소 구현만 `src/`에 추가.
+- 금지: assert 완화, `pytest.skip`, `xfail`, `@pytest.mark.skip`, 조건 분기로 테스트 우회.
+- RED 확인: `pytest` 실행 → **실패**가 기대 결과. 통과하면 테스트가 잘못된 것.
+
+## AI·협업
+
+- 응답·설명·주석: **한국어**.
+- TDD 작업 시 **첫 줄에 Phase 선언**: `Phase: RED` | `Phase: GREEN` | `Phase: REFACTOR`.
+- 변경 범위 최소화. 요청 없는 파일·기능 추가 금지.
+- `git commit` / `git push`: **사용자가 명시적으로 요청할 때만** 수행.
+
+## 프로젝트 구조
+
+```
+src/validate_lines.py   # Command 구현
+tests/test_validate_lines.py
+pyproject.toml          # pytest (pythonpath=src)
+```
